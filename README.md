@@ -12,3 +12,11 @@ When updating to a new hekate.bin version, place the `hekate.bin` (with this exa
 ```bash
 node bin-to-js.js
 ```
+
+# Building and publishing
+Locally, then open http://localhost:8080:
+```bash
+podman build -t web-fusee-launcher:dev .
+podman run --rm -p 8080:80 web-fusee-launcher:dev
+```
+A push to `main` publishes `ghcr.io/marck/web-fusee-launcher` with the version in `VERSION`, a push to `dev` publishes `:dev`. An image with a critical vulnerability that has a fix is not pushed ([shared actions](https://github.com/Marck/actions)).
