@@ -1,6 +1,9 @@
 # Use the official NGINX base image
 FROM nginx:alpine
 
+# Security fixes published after the base image
+RUN apk upgrade --no-cache
+
 # Set the working directory to /usr/share/nginx/html
 WORKDIR /usr/share/nginx/html
 
