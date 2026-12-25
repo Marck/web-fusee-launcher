@@ -5,6 +5,14 @@ on:
     branches:
       - main
       - dev
+      # Builds without publishing, so Renovate can automerge on a green branch.
+      - "renovate/**"
+  workflow_dispatch:
+    inputs:
+      no-cache:
+        description: Rebuild every layer, to pick up security fixes
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -38,9 +46,10 @@ jobs:
 
       # Pushed only when the vulnerability scan passes.
       - name: Build, scan and push
-        uses: Marck/actions/build-image@b0d26b65a7c88f8230e52fde20f9763516ad3cc0 # v1.1.1
+        uses: Marck/actions/build-image@d12bd46732052ea3e0577eed58b2089dc8233fbf # v1.3.0
         with:
           image: ghcr.io/${{ github.repository_owner }}/web-fusee-launcher
           platforms: linux/amd64,linux/arm64
           tags: type=raw,value=${{ env.IMAGE_TAG }}
-          push: "true"
+          no-cache: ${{ inputs.no-cache || false }}
+          push: ${{ !startsWith(github.ref, 'refs/heads/renovate/') }}

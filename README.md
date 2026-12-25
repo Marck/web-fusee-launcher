@@ -19,4 +19,4 @@ Locally, then open http://localhost:8080:
 podman build -t web-fusee-launcher:dev .
 podman run --rm -p 8080:80 web-fusee-launcher:dev
 ```
-A push to `main` publishes `ghcr.io/marck/web-fusee-launcher` with the version in `VERSION`, a push to `dev` publishes `:dev`. An image with a critical vulnerability that has a fix is not pushed ([shared actions](https://github.com/Marck/actions)).
+A push to `main` publishes `ghcr.io/marck/web-fusee-launcher` with the version in `VERSION`, a push to `dev` publishes `:dev`. An image with a critical vulnerability that has a fix is not pushed ([shared actions](https://github.com/Marck/actions)). A weekly check scans the published image for high and critical vulnerabilities that have a fix: it starts a rebuild without the build cache for system packages, and fails for anything else.
