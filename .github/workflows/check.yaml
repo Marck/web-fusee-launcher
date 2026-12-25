@@ -1,0 +1,44 @@
+name: Weekly image check
+
+# Scans the published image for high and critical vulnerabilities that have a fix.
+# System packages: starts a rebuild. Anything else ends up in an issue.
+# This repo has no issues, so there the job fails instead.
+on:
+  schedule:
+    - cron: "7 6 * * 6"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  # GitHub disables schedules after 60 days without a commit.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: Marck/actions/keepalive@d12bd46732052ea3e0577eed58b2089dc8233fbf # v1.3.0
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      actions: write # to start the rebuild
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+      - uses: Marck/actions/check-image@d12bd46732052ea3e0577eed58b2089dc8233fbf # v1.3.0
+        with:
+          image: ghcr.io/marck/web-fusee-launcher:${{ steps.version.outputs.version }}
+          rebuild-workflow: publish.yaml
